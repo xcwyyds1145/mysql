@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XX餐馆 - 在线点餐系统</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", 微软雅黑, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        a {
+            text-decoration: none;
+            color: #333;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            background-color: #e63946;
+            color: #fff;
+            border-radius: 4px;
+            padding: 6px 12px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #d62839;
+        }
+        .btn-minus {
+            background-color: #6c757d;
+        }
+        .btn-minus:hover {
+            background-color: #5a6268;
+        }
+        .btn-clear {
+            background-color: #ffc107;
+            color: #333;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .btn-clear:hover {
+            background-color: #ffb300;
+        }
+
+        /* 顶部导航 */
+        .header {
+            background-color: #e63946;
+            color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .header p {
+            margin-top: 5px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 主容器：左侧分类 + 中间菜品 + 右侧购物车 */
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        /* 左侧菜品分类 */
+        .category-nav {
+            width: 180px;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .category-nav h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .category-list {
+            list-style: none;
+        }
+        .category-list li {
+            margin: 8px 0;
+        }
+        .category-list a {
+            display: block;
+            padding: 8px 10px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .category-list a:hover, .category-list a.active {
+            background-color: #f8d7da;
+            color: #e63946;
+        }
+
+        /* 中间菜品展示 */
+        .dish-list {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .dish-list h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .dish-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .dish-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .dish-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+        }
+        .dish-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        .dish-info {
+            padding: 12px;
+        }
+        .dish-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .dish-price {
+            color: #e63946;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .dish-desc {
+            font-size: 12px;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            height: 40px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .dish-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        /* 右侧购物车 */
+        .cart {
+            width: 280px;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+        .cart h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cart-empty {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            padding: 20px 0;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 14px;
+        }
+        .cart-item-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .cart-item-num {
+            margin: 0 8px;
+            color: #666;
+        }
+        .cart-total {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 2px solid #f8d7da;
+            font-size: 18px;
+            font-weight: bold;
+            color: #e63946;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 分类筛选隐藏/显示样式（前端原生实现，无JS） */
+        .dish-category {
+            display: none;
+        }
+        .dish-category.active {
+            display: block;
+        }
+        /* 全部分类默认显示 */
+        .dish-category.all {
+            display: block;
+        }
+    </style>
+    <script>
+        // 前端分类筛选JS（简单实现，无依赖）
+        window.onload = function() {
+            const categoryLinks = document.querySelectorAll('.category-list a');
+            const dishCategories = document.querySelectorAll('.dish-category');
+
+            categoryLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // 移除所有active类
+                    categoryLinks.forEach(l => l.classList.remove('active'));
+                    dishCategories.forEach(c => c.classList.remove('active'));
+                    // 添加当前active类
+                    this.classList.add('active');
+                    const category = this.dataset.category;
+                    if (category === 'all') {
+                        document.querySelector('.dish-category.all').classList.add('active');
+                    } else {
+                        document.querySelector(`.dish-category[data-category="${category}"]`).classList.add('active');
+                    }
+                });
+            });
+        }
+    </script>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <h1>Beast Senpai Self-Service Restaurant - Online ordering</h1>
+        <p>Scan to order food | Eat at the designated time</p>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 左侧分类导航 -->
+        <div class="category-nav">
+            <h3>Food Categories</h3>
+            <ul class="category-list">
+                <li><a href="#" data-category="all" class="active">All Categories</a></li>
+                {% for cate in categories %}
+                <li><a href="#" data-category="{{ cate }}">{{ cate }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- 中间菜品展示 -->
+        <div class="dish-list">
+            <!-- 全部分类 -->
+            <div class="dish-category all active" data-category="all">
+                <h3>All Categories</h3>
+                <div class="dish-cards">
+                    {% for dish in dishes %}
+                    <div class="dish-card">
+                        <img src="{{ dish.img_url }}" alt="{{ dish.name }}" class="dish-img">
+                        <div class="dish-info">
+                            <div class="dish-name">{{ dish.name }}</div>
+                            <div class="dish-price">฿{{ dish.price }}</div>
+                            <div class="dish-desc">{{ dish.description }}</div>
+                            <div class="dish-actions">
+                                <form action="/minus/{{ dish.id }}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn-minus">-</button>
+                                </form>
+                                <form action="/add/{{ dish.id }}" method="post" style="display: inline;">
+                                    <button type="submit">+ Add to cart</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- 按分类展示 -->
+            {% for cate in categories %}
+            <div class="dish-category" data-category="{{ cate }}">
+                <h3>{{ cate }}</h3>
+                <div class="dish-cards">
+                    {% for dish in dishes if dish.category == cate %}
+                    <div class="dish-card">
+                        <img src="{{ dish.img_url }}" alt="{{ dish.name }}" class="dish-img">
+                        <div class="dish-info">
+                            <div class="dish-name">{{ dish.name }}</div>
+                            <div class="dish-price">฿{{ dish.price }}</div>
+                            <div class="dish-desc">{{ dish.description }}</div>
+                            <div class="dish-actions">
+                                <form action="/minus/{{ dish.id }}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn-minus">-</button>
+                                </form>
+                                <form action="/add/{{ dish.id }}" method="post" style="display: inline;">
+                                    <button type="submit">+ 加购</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- 右侧购物车 -->
+       <!-- 右侧购物车 -->
+<div class="cart">
+    <h3>My shopping cart <span>({{ cart|length }})</span></h3>
+    {% if cart %}
+        {% for dish_id, dish_info in cart.items() %}
+        <div class="cart-item">
+            <span class="cart-item-name">{{ dish_info.name }}</span>
+            <span>฿{{ dish_info.price }}</span>
+            <span class="cart-item-num">×{{ dish_info.num }}</span>
+        </div>
+        {% endfor %}
+        <div class="cart-total">
+            <span>总计：</span>
+            <span>฿{{ total_price }}</span>
+        </div>
+        <!-- 新增：提交订单按钮 -->
+        <form id="submitForm" action="/submit" method="post" style="margin-top:10px;">
+            <button type="submit" style="width:100%;background-color:#28a745;">Submit an order</button>
+        </form>
+        <form action="/clear" method="post">
+            <button type="submit" class="btn-clear">Empty shopping cart</button>
+        </form>
+    {% else %}
+        <div class="cart-empty">
+            No dishes ordered yet, please add to cart now!
+        </div>
+    {% endif %}
+</div>
+    </div>
+    <!-- 新增：提交订单弹窗逻辑 -->
+<script>
+    // 获取提交订单的表单
+    const submitForm = document.getElementById('submitForm');
+    if (submitForm) {
+        submitForm.addEventListener('submit', async function(e) {
+            // 阻止表单默认的页面刷新，实现异步请求
+            e.preventDefault();
+            try {
+                // 发送POST请求到后端/submit接口
+                const response = await fetch(this.action, {
+                    method: this.method,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest' // 告诉后端是异步请求
+                    }
+                });
+                // 获取后端返回的标识（success/empty）
+                const result = await response.text();
+                // 根据返回结果弹对应提示
+                if (result === 'success') {
+                    alert('Submission successful! Your order has been received and is being prepared.');
+                } else if (result === 'empty') {
+                    alert('Your shopping cart is empty. Please add the items to your cart before submitting!');
+                }
+                // 无论成功/失败，刷新页面更新购物车状态
+                window.location.reload();
+            } catch (error) {
+                alert('Order submission failed, please try again later!');
+                console.log('Submission error:', error);
+            }
+        });
+    }
+</script>
+</body>
+</html>
